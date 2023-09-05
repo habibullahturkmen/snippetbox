@@ -13,5 +13,5 @@ vet: lint
 .PHONY:vet
 
 build: vet
-	go build -o ./build/main.exe
+	go build -o ./build/main.exe ./cmd/web
 .PHONY:build

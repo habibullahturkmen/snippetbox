@@ -33,7 +33,12 @@ func main() {
 	if err != nil {
 		errorLog.Fatal(err)
 	}
-	defer db.Close()
+
+	defer func(db *sql.DB) {
+		if err := db.Close(); err != nil {
+			errorLog.Fatal("Error closing the database connection:", err)
+		}
+	}(db)
 
 	fmt.Println("Connected to the PostgreSQL database!")
 

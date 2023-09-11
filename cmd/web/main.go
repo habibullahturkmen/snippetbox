@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/fatih/color"
+	"github.com/habibullahturkmen/snippetbox/internal/models"
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 	"log"
@@ -15,6 +16,7 @@ import (
 type application struct {
 	infoLog  *log.Logger
 	errorLog *log.Logger
+	snippets *models.SnippetModel
 }
 
 func main() {
@@ -23,7 +25,7 @@ func main() {
 	}
 
 	addr := flag.String("addr", os.Getenv("port"), "HTTP network address")
-	dsn := flag.String("dsn", os.Getenv("POSTGRES_URL"), "PostgreSQL data source name")
+	dsn := flag.String("dsn", os.Getenv("POSTGRES_URL"), "postgres data source name")
 	flag.Parse()
 
 	infoLog := log.New(os.Stdout, color.GreenString("INFO\t"), log.Ldate|log.Ltime)
@@ -40,11 +42,12 @@ func main() {
 		}
 	}(db)
 
-	fmt.Println("Connected to the PostgreSQL database!")
+	fmt.Println("Connected to the postgres database!")
 
 	app := &application{
 		infoLog:  infoLog,
 		errorLog: errorLog,
+		snippets: &models.SnippetModel{DB: db},
 	}
 
 	srv := &http.Server{

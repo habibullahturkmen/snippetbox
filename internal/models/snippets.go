@@ -2,7 +2,7 @@ package models
 
 import (
 	"database/sql"
-	"log"
+	"errors"
 	"time"
 )
 
@@ -29,7 +29,7 @@ func (m *SnippetModel) Insert(title string, content string, expires int) (int, e
 	var lastInsertID int
 	err := m.DB.QueryRow(stmt, title, content, expires).Scan(&lastInsertID)
 	if err != nil {
-		log.Fatal(err)
+		return 0, err
 	}
 
 	return lastInsertID, nil
@@ -37,7 +37,20 @@ func (m *SnippetModel) Insert(title string, content string, expires int) (int, e
 
 // Get will return a specific snippet based on its id.
 func (m *SnippetModel) Get(id int) (*Snippet, error) {
-	return nil, nil
+	stmt := `SELECT id, title, content, created, expires FROM snippets
+			WHERE expires > CURRENT_TIMESTAMP at time zone 'utc' AND id = $1`
+
+	s := &Snippet{}
+
+	err := m.DB.QueryRow(stmt, id).Scan(&s.ID, &s.Title, &s.Content, &s.Created, &s.Expires)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrNoRecord
+		}
+		return nil, err
+	}
+
+	return s, nil
 }
 
 // Latest will return the 10 most recently created snippets.

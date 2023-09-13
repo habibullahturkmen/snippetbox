@@ -25,7 +25,7 @@ type SnippetModel struct {
 func (m *SnippetModel) Insert(title string, content string, expires int) (int, error) {
 	stmt := `INSERT INTO snippets (title, content, created, expires)
 			VALUES($1, $2, CURRENT_TIMESTAMP at time zone 'utc', 
-			       CURRENT_TIMESTAMP at time zone 'utc' + INTERVAL '1 DAY' * $3) RETURNING id`
+			       CURRENT_TIMESTAMP + INTERVAL '1 DAY' * $3) RETURNING id`
 
 	var lastInsertID int
 	err := m.DB.QueryRow(stmt, title, content, expires).Scan(&lastInsertID)
@@ -39,7 +39,7 @@ func (m *SnippetModel) Insert(title string, content string, expires int) (int, e
 // Get will return a specific snippet based on its id.
 func (m *SnippetModel) Get(id int) (*Snippet, error) {
 	stmt := `SELECT id, title, content, created, expires FROM snippets
-			WHERE expires > CURRENT_TIMESTAMP at time zone 'utc' AND id = $1`
+			WHERE expires > CURRENT_TIMESTAMP AND id = $1`
 
 	s := &Snippet{}
 
@@ -57,7 +57,7 @@ func (m *SnippetModel) Get(id int) (*Snippet, error) {
 // Latest will return the 10 most recently created snippets.
 func (m *SnippetModel) Latest() ([]*Snippet, error) {
 	stmt := `SELECT id, title, content, created, expires FROM snippets
-			WHERE expires > CURRENT_TIMESTAMP at time zone 'utc' ORDER BY id DESC LIMIT 10`
+			WHERE expires > CURRENT_TIMESTAMP ORDER BY id DESC LIMIT 10`
 
 	rows, err := m.DB.Query(stmt)
 	if err != nil {

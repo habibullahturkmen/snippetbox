@@ -26,7 +26,7 @@ func main() {
 		log.Fatalf("Error loading .env file")
 	}
 
-	addr := flag.String("addr", os.Getenv("port"), "HTTP network address")
+	addr := flag.String("addr", os.Getenv("PORT"), "HTTP network address")
 	dsn := flag.String("dsn", os.Getenv("POSTGRES_URL"), "postgres data source name")
 	flag.Parse()
 

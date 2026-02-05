@@ -4,14 +4,15 @@ import (
 	"database/sql"
 	"flag"
 	"fmt"
-	"github.com/fatih/color"
-	"github.com/habibullahturkmen/snippetbox/internal/models"
-	"github.com/joho/godotenv"
-	_ "github.com/lib/pq"
 	"html/template"
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/fatih/color"
+	"github.com/habibullahturkmen/snippetbox/internal/models"
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 type application struct {
@@ -22,8 +23,10 @@ type application struct {
 }
 
 func main() {
-	if err := godotenv.Load(".env"); err != nil {
-		log.Fatalf("Error loading .env file")
+	if os.Getenv("APP_ENV") != "production" {
+		if err := godotenv.Load(".env"); err != nil {
+			log.Fatalf("Error loading .env file")
+		}
 	}
 
 	addr := flag.String("addr", os.Getenv("PORT"), "HTTP network address")
